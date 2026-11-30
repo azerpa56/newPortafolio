@@ -89,6 +89,23 @@ export function Projects() {
       github: null,
       demo: 'https://team-pilot.servergorazer.uk/',
     },
+    {
+      title: t('projects.scratch.title'),
+      description: t('projects.scratch.description'),
+      logo: '/projects/scratch-coding.webp',
+      tags: ['Next.js', 'Vercel', 'Sitio corporativo'],
+      github: null,
+      demo: 'https://nextjs-front-eight-henna.vercel.app/',
+    },
+    {
+      title: t('projects.imp.title'),
+      description: t('projects.imp.description'),
+      logo: '/projects/imp-artes.webp',
+      logoBg: 'bg-gradient-to-br from-neutral-800 via-neutral-900 to-black',
+      tags: ['Next.js', 'Vercel', 'Landing page'],
+      github: null,
+      demo: 'https://iml-portfolio.vercel.app/',
+    },
   ];
 
   return (
