@@ -62,6 +62,10 @@ const translations: Translations = {
   'projects.teampilot.description': { es: 'WorkFlow Hub: plataforma SaaS para la gestión de proyectos, tareas, equipos y finanzas corporativas.', en: 'WorkFlow Hub: SaaS platform for managing projects, tasks, teams and corporate finances.' },
   'projects.sinotruk.title': { es: 'Sinotruk Picks', en: 'Sinotruk Picks' },
   'projects.sinotruk.description': { es: 'Landing para concesionario de la pickup Sinotruk Bolden S6: recorrido cinemático pieza por pieza, ficha técnica, cotización y agenda de prueba de manejo.', en: 'Dealership landing page for the Sinotruk Bolden S6 pickup: a cinematic piece-by-piece tour, spec sheet, quotes and test-drive booking.' },
+  'projects.scratch.title': { es: 'Scratch Coding Solution', en: 'Scratch Coding Solution' },
+  'projects.scratch.description': { es: 'Sitio corporativo bilingüe para una empresa de desarrollo de software: inicio, nosotros con cifras clave, capacidades y formulario de contacto.', en: 'Bilingual corporate website for a software development company: home, about us with key figures, capabilities and a contact form.' },
+  'projects.imp.title': { es: 'IMP Compañía de Artes', en: 'IMP Arts Company' },
+  'projects.imp.description': { es: 'Landing para una compañía de artes con estética de galería: tipografía monumental, escultura clásica y navegación por secciones.', en: 'Landing page for an arts company with a gallery aesthetic: monumental typography, classical sculpture and section-based navigation.' },
   'projects.code': { es: 'Código', en: 'Code' },
   'projects.demo': { es: 'Demo', en: 'Demo' },
   
