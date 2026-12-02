@@ -2,6 +2,7 @@
 import { motion } from 'motion/react';
 import { ExternalLink, Github, UtensilsCrossed, Sparkles, LucideIcon } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { SmartImage } from './SmartImage';
 
 interface Project {
   title: string;
@@ -140,11 +141,13 @@ export function Projects() {
                   <div className="relative h-48 overflow-hidden">
                     {project.logo ? (
                       <div className={`w-full h-full ${project.logoBg ?? 'bg-white'} flex items-center justify-center p-8 border-b border-gray-200 dark:border-gray-700`}>
-                        <img
+                        <SmartImage
                           src={project.logo}
                           alt={`Logo de ${project.title}`}
                           loading="lazy"
                           decoding="async"
+                          wrapperClassName="w-full h-full flex items-center justify-center"
+                          skeletonClassName="rounded-lg"
                           className="max-w-full max-h-full object-contain group-hover:scale-110 transition-transform duration-500"
                         />
                       </div>

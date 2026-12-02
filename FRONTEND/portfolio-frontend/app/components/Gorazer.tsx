@@ -2,6 +2,7 @@
 import { motion } from 'motion/react';
 import { ArrowUpRight, Globe, Server, Plug, Smartphone, Gauge } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { SmartImage } from './SmartImage';
 
 const GORAZER_URL = 'https://gorazer.tech';
 
@@ -31,13 +32,15 @@ export function Gorazer() {
             <div className="relative grid md:grid-cols-[1fr_1.4fr] gap-10 items-center p-8 md:p-12 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700">
               <div className="flex flex-col items-center text-center">
                 <div className="w-40 h-40 md:w-48 md:h-48 rounded-2xl bg-white flex items-center justify-center p-6 shadow-lg border border-gray-200 dark:border-gray-700 mb-6">
-                  <img
+                  <SmartImage
                     src="/projects/gorazer.webp"
                     alt="Logo de Gorazer"
                     width={595}
                     height={640}
                     loading="lazy"
                     decoding="async"
+                    wrapperClassName="w-full h-full flex items-center justify-center"
+                    skeletonClassName="rounded-xl"
                     className="max-w-full max-h-full object-contain"
                   />
                 </div>

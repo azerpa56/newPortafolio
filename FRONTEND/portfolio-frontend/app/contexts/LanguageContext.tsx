@@ -161,6 +161,15 @@ const translations: Translations = {
   'contactForm.close': { es: 'Cerrar', en: 'Close' },
   'contactForm.error': { es: 'No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme directo a', en: "The message couldn't be sent. Try again or email me directly at" },
 
+  'contactForm.offlineTitle': { es: 'Se cayó la conexión.', en: 'Connection lost.' },
+  'contactForm.offlineText': { es: 'Tu mensaje sigue aquí y se enviará solo en cuanto vuelva internet, o pulsa Reintentar.', en: "Your message is still here: it will be sent as soon as you're back online, or press Retry." },
+
+  // Conexión
+  'connection.lost': { es: 'Conexión caída', en: 'Connection lost' },
+  'connection.auto': { es: 'Reintentando automáticamente…', en: 'Retrying automatically…' },
+  'connection.retry': { es: 'Reintentar', en: 'Retry' },
+  'connection.restored': { es: 'Conexión restablecida', en: 'Back online' },
+
   // WhatsApp
   'whatsapp.message': { es: 'Hola Alejandro, vi tu portafolio y me gustaría contactarte.', en: 'Hi Alejandro, I saw your portfolio and I\'d like to get in touch.' },
   'whatsapp.aria': { es: 'Contactar por WhatsApp', en: 'Contact via WhatsApp' },

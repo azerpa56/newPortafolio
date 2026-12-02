@@ -10,6 +10,8 @@ import { Footer } from './components/Footer';
 import { WhatsAppButton } from './components/WhatsAppButton';
 import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { ContactModal } from './components/ContactModal';
+import { ConnectionBanner } from './components/ConnectionBanner';
+import { ServiceWorker } from './components/ServiceWorker';
 
 export default function App() {
   return (
@@ -28,6 +30,8 @@ export default function App() {
       <WhatsAppButton />
       <ScrollToTopButton />
       <ContactModal />
+      <ConnectionBanner />
+      <ServiceWorker />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import { motion } from 'motion/react';
 import { Code, Briefcase, Award } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { SmartImage } from './SmartImage';
 
 export function About() {
   const { t } = useLanguage();
@@ -29,14 +30,16 @@ export function About() {
           <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
             <div className="relative group">
               <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur opacity-25 group-hover:opacity-75 transition duration-1000"></div>
-              <img
+              <SmartImage
                 src="/portfolio.jpg"
                 alt="Alejandro Zerpa"
                 width={960}
                 height={960}
                 loading="lazy"
                 decoding="async"
-                className="relative rounded-2xl shadow-2xl w-full object-cover"
+                wrapperClassName="aspect-square rounded-2xl overflow-hidden shadow-2xl"
+                skeletonClassName="rounded-2xl"
+                className="relative w-full h-full object-cover"
               />
             </div>
 
