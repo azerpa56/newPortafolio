@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useState, FormEvent } from 'react';
-import { Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, FormEvent } from 'react';
+import { Send, CheckCircle2, AlertCircle, Loader2, WifiOff, RotateCw } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
 import { useLanguage } from '../contexts/LanguageContext';
+import { onConnectionRestored, reportNetworkError } from '../lib/connection';
 
 const WEBHOOK_URL =
   process.env.NEXT_PUBLIC_CONTACT_WEBHOOK_URL ??
@@ -15,7 +16,16 @@ export function openContactModal() {
   window.dispatchEvent(new Event(OPEN_EVENT));
 }
 
-type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent'; ref?: string } | { kind: 'error' };
+type Status =
+  | { kind: 'idle' }
+  | { kind: 'sending' }
+  | { kind: 'sent'; ref?: string }
+  | { kind: 'error'; message?: string }
+  /** Falló por red (sin internet o sin respuesta): los datos se conservan para reintentar */
+  | { kind: 'offline' };
+
+/** Si el servidor no responde en este tiempo se corta y se ofrece reintentar */
+const REQUEST_TIMEOUT_MS = 15000;
 
 const inputClass =
   'w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition';
@@ -24,6 +34,8 @@ export function ContactModal() {
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const formRef = useRef<HTMLFormElement>(null);
+  const sendingRef = useRef(false);
 
   useEffect(() => {
     const handler = () => {
@@ -34,25 +46,67 @@ export function ContactModal() {
     return () => window.removeEventListener(OPEN_EVENT, handler);
   }, []);
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
+  const send = useCallback(async () => {
+    const form = formRef.current;
+    if (!form || sendingRef.current) return;
     const data = Object.fromEntries(new FormData(form).entries());
+    sendingRef.current = true;
     setStatus({ kind: 'sending' });
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      sendingRef.current = false;
+      setStatus({ kind: 'offline' });
+      reportNetworkError();
+      return;
+    }
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
     try {
-      const res = await fetch(WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, lang: language }),
-      });
+      let res: Response;
+      try {
+        res = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...data, lang: language }),
+          signal: ctrl.signal,
+        });
+      } catch {
+        // Sin internet, conexión cortada o sin respuesta a tiempo
+        setStatus({ kind: 'offline' });
+        reportNetworkError();
+        return;
+      }
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.ok === false) throw new Error(json.error || res.statusText);
+      if (!res.ok || json.ok === false) {
+        setStatus({ kind: 'error', message: res.status === 400 && json.error ? json.error : undefined });
+        return;
+      }
       setStatus({ kind: 'sent', ref: json.ref });
       form.reset();
-    } catch {
-      setStatus({ kind: 'error' });
+    } finally {
+      clearTimeout(timer);
+      sendingRef.current = false;
     }
+  }, [language]);
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    void send();
   };
+
+  // Si el envío falló por red, reintentar solo en cuanto vuelva la conexión
+  const statusRef = useRef(status);
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+  useEffect(
+    () =>
+      onConnectionRestored(() => {
+        if (statusRef.current.kind === 'offline') void send();
+      }),
+    [send],
+  );
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -89,7 +143,7 @@ export function ContactModal() {
               </DialogDescription>
             </DialogHeader>
 
-            <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+            <form ref={formRef} onSubmit={handleSubmit} className="space-y-4 mt-2">
               <div className="grid sm:grid-cols-2 gap-4">
                 <label className="block">
                   <span className="text-sm text-gray-700 dark:text-gray-300">{t('contactForm.name')} *</span>
@@ -126,10 +180,21 @@ export function ContactModal() {
                 className="absolute -left-[9999px] w-px h-px opacity-0"
               />
 
+              {status.kind === 'offline' && (
+                <div role="alert" className="flex items-start gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 text-sm">
+                  <WifiOff className="w-5 h-5 shrink-0" />
+                  <span>
+                    <strong className="font-medium">{t('contactForm.offlineTitle')}</strong>{' '}
+                    {t('contactForm.offlineText')}
+                  </span>
+                </div>
+              )}
+
               {status.kind === 'error' && (
-                <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm">
+                <div role="alert" className="flex items-start gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm">
                   <AlertCircle className="w-5 h-5 shrink-0" />
                   <span>
+                    {status.message && <>{status.message}. </>}
                     {t('contactForm.error')}{' '}
                     <a href={`mailto:${EMAIL_ADDRESS}`} className="underline font-medium">
                       {EMAIL_ADDRESS}
@@ -145,10 +210,16 @@ export function ContactModal() {
               >
                 {status.kind === 'sending' ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
+                ) : status.kind === 'offline' ? (
+                  <RotateCw className="w-5 h-5" />
                 ) : (
                   <Send className="w-5 h-5" />
                 )}
-                {status.kind === 'sending' ? t('contactForm.sending') : t('contactForm.send')}
+                {status.kind === 'sending'
+                  ? t('contactForm.sending')
+                  : status.kind === 'offline'
+                    ? t('connection.retry')
+                    : t('contactForm.send')}
               </button>
             </form>
           </>
